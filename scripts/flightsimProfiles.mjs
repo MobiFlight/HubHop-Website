@@ -26,10 +26,21 @@ const fetchPage = async (token, page) => {
     page: String(page),
   })
   const res = await fetch(`${SEARCH_URL}?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/json",
+      // Cloudflare in front of flightsim.to may block Node's default user agent
+      "User-Agent": "HubHop build (https://hubhop.mobiflight.com)",
+    },
   })
-  if (!res.ok) throw new Error(`search failed: ${res.status}`)
-  return res.json()
+  const type = res.headers.get("content-type") ?? ""
+  if (res.ok && type.includes("application/json")) return res.json()
+  // e.g. a Cloudflare challenge page: name it instead of a JSON parse error
+  const body = await res.text()
+  const title = body.match(/<title>([^<]*)<\/title>/i)?.[1]?.trim()
+  throw new Error(
+    `search failed: ${res.status} ${type}${title ? ` "${title}"` : ""}`,
+  )
 }
 
 const download = async (token) => {

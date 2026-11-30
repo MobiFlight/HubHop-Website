@@ -4,7 +4,8 @@ on:
   # every night, so pages built from the presets (aircraft cheat sheets,
   # homepage numbers) pick up new presets; "Run workflow" for a rebuild now
   schedule:
-    - cron: "0 3 * * *"
+    # not at 03:00 UTC: flightsim.to seems to redeploy then and serves an HTML page instead of the API
+    - cron: "30 4 * * *"
   workflow_dispatch:
   push:
     branches:
